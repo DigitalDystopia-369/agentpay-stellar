@@ -99,7 +99,7 @@ src/
   cli.mjs         `agentpay` command line (JSON stdout, exit codes 0/1/2)
   index.mjs       library exports
 bin/agentpay.mjs  CLI entry point
-web/              static dashboard (vanilla HTML/CSS/JS, no build step, no tracking)
+docs/             static dashboard (vanilla HTML/CSS/JS, no build step, no tracking)
 scripts/          testnet-demo.mjs (real E2E), serve-web.mjs (zero-dependency static server)
 test/             28 node:test unit tests, Horizon mocked by decoding real signed envelopes
 demo/             real testnet artifacts (request, receipts, evidence, cli receipt, doctor)
@@ -165,7 +165,7 @@ console.log(later.receipt.valid, later.receipt.explorer_url);
 
 ### Web dashboard
 
-`npm start` serves [`web/index.html`](web/index.html) at <http://127.0.0.1:4173/>. It is fully static and can be hosted on any static host (e.g. GitHub Pages from the `/web` folder). It has three panels: the latest demo payment rendered from `web/demo-receipt.json` and re-checked live on Horizon from the browser; a verifier where you paste any request JSON + tx hash and get the same checks computed client-side; and an offline SEP-7 URI decoder.
+`npm start` serves [`docs/index.html`](docs/index.html) at <http://127.0.0.1:4173/>. It is fully static and can be hosted on any static host (e.g. GitHub Pages from the `/docs` folder). It has three panels: the latest demo payment rendered from `docs/demo-receipt.json` and re-checked live on Horizon from the browser; a verifier where you paste any request JSON + tx hash and get the same checks computed client-side; and an offline SEP-7 URI decoder.
 
 ## Design decisions & guarantees
 
@@ -186,7 +186,7 @@ console.log(later.receipt.valid, later.receipt.explorer_url);
 
 ## Testing
 
-`npm test` runs 28 tests with `node --test --test-isolation=none` (in-process isolation so the suite also runs in sandboxes that forbid child-process spawning). They cover stroop arithmetic and precision limits, SEP-7 round-trips for native and issued assets, request creation/expiry/memo validation, every receipt check (positive, negative, overpayment, split payment, wrong memo/destination/asset/issuer, failed tx, late tx, missing binding), transaction construction (2 operations, fee, memo, binding entry), and the full `payRequest` / `verifyTransaction` flow against a mock Horizon that decodes and hashes the real signed envelope. The real-network path is exercised by `npm run demo`; its artifacts are committed under [`demo/`](demo/) and [`web/`](web/).
+`npm test` runs 28 tests with `node --test --test-isolation=none` (in-process isolation so the suite also runs in sandboxes that forbid child-process spawning). They cover stroop arithmetic and precision limits, SEP-7 round-trips for native and issued assets, request creation/expiry/memo validation, every receipt check (positive, negative, overpayment, split payment, wrong memo/destination/asset/issuer, failed tx, late tx, missing binding), transaction construction (2 operations, fee, memo, binding entry), and the full `payRequest` / `verifyTransaction` flow against a mock Horizon that decodes and hashes the real signed envelope. The real-network path is exercised by `npm run demo`; its artifacts are committed under [`demo/`](demo/) and [`docs/`](docs/).
 
 ```text
 ℹ tests 28

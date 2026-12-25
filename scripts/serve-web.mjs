@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { dirname, extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const WEB_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'web');
+const WEB_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'docs');
 const PORT = Number(process.argv[2] ?? process.env.PORT ?? 4173);
 const TYPES = { '.html': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
 

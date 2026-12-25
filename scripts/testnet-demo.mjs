@@ -23,7 +23,7 @@ import { TOOL_NAME, TOOL_VERSION, TESTNET } from '../src/constants.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DEMO_DIR = join(ROOT, 'demo');
-const WEB_DIR = join(ROOT, 'web');
+const WEB_DIR = join(ROOT, 'docs');
 mkdirSync(DEMO_DIR, { recursive: true });
 mkdirSync(WEB_DIR, { recursive: true });
 
@@ -174,7 +174,7 @@ async function main() {
     reprove_command: `node bin/agentpay.mjs verify ${tx_hash} --request demo/request.json`,
   };
   writeFileSync(join(DEMO_DIR, 'evidence.json'), JSON.stringify(evidence, null, 2) + '\n');
-  log('saved', 'demo/request.json, demo/receipt.json, demo/evidence.json, web/demo-*.json');
+  log('saved', 'demo/request.json, demo/receipt.json, demo/evidence.json, docs/demo-*.json');
 
   console.log('\n=== TESTNET EVIDENCE ===');
   console.log(`tx hash : ${tx_hash}`);
