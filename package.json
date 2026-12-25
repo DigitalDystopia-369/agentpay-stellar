@@ -1,0 +1,48 @@
+{
+  "name": "stellar-agent-pay",
+  "version": "1.0.0",
+  "description": "Payment requests, one-call payments and Horizon-verifiable receipts for AI agents on Stellar testnet.",
+  "type": "module",
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "agentpay": "./bin/agentpay.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "web",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test --test-isolation=none test/amount.test.mjs test/sep7.test.mjs test/request.test.mjs test/receipt.test.mjs test/pay.test.mjs",
+    "test:e2e": "node scripts/testnet-demo.mjs",
+    "demo": "node scripts/testnet-demo.mjs",
+    "doctor": "node ./bin/agentpay.mjs doctor",
+    "start": "node scripts/serve-web.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "stellar",
+    "sep-7",
+    "payments",
+    "ai-agents",
+    "receipts",
+    "testnet"
+  ],
+  "author": "DigitalDystopia-369",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DigitalDystopia-369/agentpay-stellar.git"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0"
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "receipt_version": 1,
+  "receipt_id": "RCPT-D1FA1B6D82E2F848",
+  "valid": true,
+  "network": "testnet",
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "tx_hash": "d1fa1b6d82e2f848301ffa7d9a2d17fe50ce11f42b24801050a0a1f0b59a72b0",
+  "ledger": 6429686,
+  "closed_at": "2026-12-25T04:14:49Z",
+  "verified_at": "2026-12-25T04:14:36.427Z",
+  "explorer_url": "https://stellar.expert/explorer/testnet/tx/d1fa1b6d82e2f848301ffa7d9a2d17fe50ce11f42b24801050a0a1f0b59a72b0",
+  "horizon_url": "https://horizon-testnet.stellar.org/transactions/d1fa1b6d82e2f848301ffa7d9a2d17fe50ce11f42b24801050a0a1f0b59a72b0",
+  "source_account": "GBGBUJWPDI53VW3GK33A7J2LDANR22OGLWKPJEFFBWAZNN3TKUZJDKHX",
+  "fee_account": "GBGBUJWPDI53VW3GK33A7J2LDANR22OGLWKPJEFFBWAZNN3TKUZJDKHX",
+  "fee_charged": "200",
+  "max_fee": "200",
+  "successful": true,
+  "memo_type": "text",
+  "memo": "AP-1053B0064E3E3A52",
+  "operation_count": 2,
+  "request_id": "AP-1053B0064E3E3A52",
+  "request": {
+    "version": 1,
+    "id": "AP-1053B0064E3E3A52",
+    "network": "testnet",
+    "network_passphrase": "Test SDF Network ; September 2015",
+    "destination": "GCBHTXCK4CSK3FURCEQL7JJZJHH73DJ7APOMVY7VGADOMRIIPACDHZAZ",
+    "amount": "1.5000000",
+    "asset": {
+      "type": "native",
+      "code": "XLM",
+      "issuer": null
+    },
+    "memo": "AP-1053B0064E3E3A52",
+    "memo_type": "MEMO_TEXT",
+    "description": "CLI smoke payment: second real testnet tx",
+    "created_at": "2026-12-25T04:14:35.522Z",
+    "expires_at": "2026-12-25T04:29:35.522Z",
+    "uri": "web+stellar:pay?destination=GCBHTXCK4CSK3FURCEQL7JJZJHH73DJ7APOMVY7VGADOMRIIPACDHZAZ&amount=1.5000000&memo=AP-1053B0064E3E3A52&memo_type=MEMO_TEXT&msg=CLI+smoke+payment%3A+second+real+testnet+tx&network_passphrase=Test+SDF+Network+%3B+September+2015&expiration=2026-12-25T04%3A29%3A35.522Z"
+  },
+  "matched_total": "1.5000000",
+  "matched_total_stroops": "15000000",
+  "payments": [
+    {
+      "id": "27615291093577729",
+      "from": "GBGBUJWPDI53VW3GK33A7J2LDANR22OGLWKPJEFFBWAZNN3TKUZJDKHX",
+      "to": "GCBHTXCK4CSK3FURCEQL7JJZJHH73DJ7APOMVY7VGADOMRIIPACDHZAZ",
+      "asset_type": "native",
+      "asset_code": null,
+      "asset_issuer": null,
+      "asset": "XLM",
+      "amount": "1.5000000",
+      "source_account": "GBGBUJWPDI53VW3GK33A7J2LDANR22OGLWKPJEFFBWAZNN3TKUZJDKHX"
+    }
+  ],
+  "data_writes": [
+    {
+      "name": "apreq.AP-1053B0064E3E3A52",
+      "value": "AP-1053B0064E3E3A52",
+      "value_base64": "QVAtMTA1M0IwMDY0RTNFM0E1Mg==",
+      "source_account": "GBGBUJWPDI53VW3GK33A7J2LDANR22OGLWKPJEFFBWAZNN3TKUZJDKHX"
+    }
+  ],
+  "checks": [
+    {
+      "name": "transaction_successful",
+      "required": true,
+      "pass": true,
+      "detail": "Horizon reports successful=true"
+    },
+    {
+      "name": "memo_matches",
+      "required": true,
+      "pass": true,
+      "detail": "memo text \"AP-1053B0064E3E3A52\" matches the request"
+    },
+    {
+      "name": "payment_to_destination",
+      "required": true,
+      "pass": true,
+      "detail": "1 payment operation(s) to GCBHTXCK4CSK3FURCEQL7JJZJHH73DJ7APOMVY7VGADOMRIIPACDHZAZ in XLM"
+    },
+    {
+      "name": "payment_amount_at_least",
+      "required": true,
+      "pass": true,
+      "detail": "1.5000000 XLM paid vs 1.5000000 requested"
+    },
+    {
+      "name": "within_validity_window",
+      "required": true,
+      "pass": true,
+      "detail": "closed 2026-12-25T04:14:49Z before expiry 2026-12-25T04:29:35.522Z"
+    },
+    {
+      "name": "request_binding",
+      "required": false,
+      "pass": true,
+      "detail": "account data entry apreq.AP-1053B0064E3E3A52 binds this payment to request AP-1053B0064E3E3A52"
+    }
+  ],
+  "tx_envelope_xdr": "AAAAAgAAAABMGibPGju622ZW9g+nSxgbHWnGXZT0kKUNgZa3c1UykQAAAMgAYhvbAAAAAgAAAAEAAAAAAAAAAAAAAABrLe5hAAAAAQAAABNBUC0xMDUzQjAwNjRFM0UzQTUyAAAAAAIAAAAAAAAAAQAAAACCedxK4KStlpERIL+lOUnP/Y0/A9zK4/UwBuZFCHgEMwAAAAAAAAAAAOThwAAAAAAAAAAKAAAAGWFwcmVxLkFQLTEwNTNCMDA2NEUzRTNBNTIAAAAAAAABAAAAE0FQLTEwNTNCMDA2NEUzRTNBNTIAAAAAAAAAAAFzVTKRAAAAQKHvkIYuPVGyBF/ZHacx5bcWawUl5iJamHryE51c7CsZC8swSlYm50LKzTFaiJOOdlcFLCE+gb6Js6Bo34FzFwM=",
+  "tx_result_xdr": "AAAAAAAAAMgAAAAAAAAAAgAAAAAAAAABAAAAAAAAAAAAAAAKAAAAAAAAAAA=",
+  "verifier": "stellar-agent-pay@1.0.0"
+}

@@ -1,0 +1,10 @@
+node_modules/
+npm-cache/
+demo/keys.json
+demo/*.local.json
+.env
+*.log
+.DS_Store
+Thumbs.db
+
+SUBMISSION.md

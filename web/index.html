@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Stellar Agent Pay — verifiable testnet payments for AI agents</title>
+<meta name="description" content="Create SEP-7 payment requests, pay them in one atomic Stellar transaction, and verify the result on Horizon. Testnet only." />
+<style>
+  :root { --bg:#070b16; --panel:#0e1526; --panel2:#131c31; --line:#22304d; --text:#e8eefb; --muted:#93a4c3; --accent:#5ad1ff; --accent2:#7c8cff; --ok:#3ddc97; --bad:#ff6b81; --warn:#ffc857; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: radial-gradient(1200px 600px at 10% -10%, #12234a 0%, transparent 60%), radial-gradient(900px 500px at 100% 0%, #1b1740 0%, transparent 55%), var(--bg); color:var(--text); line-height:1.55; }
+  a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  header { padding: 34px 0 10px; }
+  .brand { display:flex; align-items:center; gap:12px; font-weight:700; letter-spacing:.2px; }
+  .logo { width:34px; height:34px; border-radius:10px; background: conic-gradient(from 210deg, #5ad1ff, #7c8cff, #3ddc97, #5ad1ff); box-shadow: 0 0 24px rgba(90,209,255,.45); }
+  h1 { font-size: clamp(28px, 5vw, 46px); line-height:1.12; margin: 22px 0 10px; letter-spacing:-.5px; }
+  h1 span { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lede { color:var(--muted); font-size: 18px; max-width: 760px; margin: 0 0 16px; }
+  .badges { display:flex; flex-wrap:wrap; gap:8px; margin: 14px 0 6px; }
+  .badge { font-size:12px; padding:4px 10px; border-radius:999px; border:1px solid var(--line); background:rgba(19,28,49,.7); color:var(--muted); }
+  .badge.ok { color:#062; background: var(--ok); border-color: transparent; font-weight:600; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 20px 0; }
+  .card { background: linear-gradient(180deg, rgba(19,28,49,.92), rgba(14,21,38,.92)); border:1px solid var(--line); border-radius:14px; padding:16px 18px; }
+  .card h2, .card h3 { margin:0 0 8px; font-size:16px; }
+  .step { color:var(--accent); font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+  .card p { color:var(--muted); font-size:14px; margin:6px 0 0; }
+  section.panel { background: linear-gradient(180deg, rgba(19,28,49,.88), rgba(12,19,36,.92)); border:1px solid var(--line); border-radius:16px; padding: 20px; margin: 16px 0; box-shadow: 0 18px 50px rgba(0,0,0,.25); }
+  section.panel h2 { margin: 0 0 4px; font-size: 20px; }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 14px; }
+  .row { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .kv { background: rgba(7,11,22,.55); border:1px solid var(--line); border-radius:10px; padding:10px 12px; min-width:0; }
+  .kv .k { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.08em; }
+  .kv .v { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:13px; overflow-wrap:anywhere; margin-top:2px; }
+  .pill { display:inline-flex; align-items:center; gap:6px; padding:4px 12px; border-radius:999px; font-size:13px; font-weight:700; }
+  .pill.ok { background: rgba(61,220,151,.14); color: var(--ok); border:1px solid rgba(61,220,151,.4); }
+  .pill.bad { background: rgba(255,107,129,.14); color: var(--bad); border:1px solid rgba(255,107,129,.4); }
+  .pill.warn { background: rgba(255,200,87,.12); color: var(--warn); border:1px solid rgba(255,200,87,.35); }
+  ul.checks { list-style:none; padding:0; margin: 12px 0 0; display:grid; gap:6px; }
+  ul.checks li { display:flex; gap:8px; font-size:13px; align-items:flex-start; background: rgba(7,11,22,.45); border:1px solid var(--line); border-radius:8px; padding:7px 10px; }
+  ul.checks .mark { flex:none; width:18px; text-align:center; font-weight:800; }
+  ul.checks .pass .mark { color: var(--ok); } ul.checks .fail .mark { color: var(--bad); }
+  ul.checks .info .mark { color: var(--warn); }
+  ul.checks code { color: var(--text); font-size:12.5px; }
+  ul.checks small { color: var(--muted); display:block; margin-top:1px; }
+  label { display:block; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin: 10px 0 4px; }
+  input, textarea { width:100%; background:#070b16; border:1px solid var(--line); border-radius:10px; color:var(--text); padding:10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:13px; }
+  textarea { min-height: 120px; resize: vertical; }
+  input:focus, textarea:focus { outline:2px solid rgba(90,209,255,.4); border-color: var(--accent); }
+  button, a.btn { display:inline-flex; align-items:center; gap:8px; margin-top: 12px; background: linear-gradient(90deg, #35b9ef, #6f7dff); color:#04101f; font-weight:800; border:none; border-radius:10px; padding:10px 16px; cursor:pointer; font-size:14px; }
+  button:disabled { opacity:.55; cursor:wait; }
+  button.secondary { background: transparent; color: var(--accent); border:1px solid var(--line); font-weight:600; }
+  pre { background:#070b16; border:1px solid var(--line); border-radius:10px; padding:12px; overflow:auto; font-size:12px; max-height: 340px; margin: 12px 0 0; }
+  .muted { color: var(--muted); font-size:13px; }
+  .err { color: var(--bad); font-size:13px; margin-top:8px; white-space:pre-wrap; }
+  footer { color: var(--muted); font-size: 13px; padding: 22px 0 40px; border-top:1px solid var(--line); margin-top: 26px; display:flex; flex-wrap:wrap; gap:8px 18px; justify-content:space-between; }
+  .hidden { display:none !important; }
+  code.inline { background: rgba(7,11,22,.7); border:1px solid var(--line); border-radius:6px; padding:1px 6px; font-size:12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="logo"></div> Stellar Agent Pay</div>
+    <h1>Payments an AI agent can <span>request, settle and prove.</span></h1>
+    <p class="lede">A zero-backend toolkit for Stellar testnet: create a SEP-7 payment request, settle it in one atomic two-operation transaction, and turn Horizon's answer into a portable JSON receipt that anyone can re-check.</p>
+    <div class="badges">
+      <span class="badge ok">● Live on Stellar testnet</span>
+      <span class="badge">MIT licensed</span>
+      <span class="badge">Node ≥ 20</span>
+      <span class="badge">No custody · no backend · testnet only</span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card"><div class="step">01 · Request</div><h3>SEP-7 pay URI + JSON</h3><p>Amount, asset, memo, expiry and description in one signed-ready intent any Stellar wallet understands.</p></div>
+    <div class="card"><div class="step">02 · Pay</div><h3>One atomic transaction</h3><p>A <code class="inline">Payment</code> plus a <code class="inline">ManageData</code> entry <code class="inline">apreq.&lt;id&gt;</code> in the same envelope — no escrow, no extra signer.</p></div>
+    <div class="card"><div class="step">03 · Prove</div><h3>Horizon-verifiable receipt</h3><p>Six deterministic checks: success, memo, destination, asset, amount, validity window. Signed envelope XDR included for offline audit.</p></div>
+  </div>
+
+  <section class="panel" id="live">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <h2>Latest demo payment <span class="muted" style="font-weight:400;font-size:13px">— generated by <code class="inline">npm run demo</code></span></h2>
+      <span id="live-status" class="pill warn">loading…</span>
+    </div>
+    <p class="sub">This card is rendered from the receipt produced by the real testnet run, then re-checked live against Horizon from your browser.</p>
+    <div id="live-error" class="err hidden"></div>
+    <div id="live-body" class="hidden">
+      <div class="row">
+        <div class="kv"><div class="k">Amount</div><div class="v" id="live-amount"></div></div>
+        <div class="kv"><div class="k">Request ID / memo</div><div class="v" id="live-memo"></div></div>
+        <div class="kv"><div class="k">Transaction hash</div><div class="v"><a id="live-hash-link" target="_blank" rel="noopener"></a></div></div>
+        <div class="kv"><div class="k">Ledger · closed at</div><div class="v" id="live-ledger"></div></div>
+        <div class="kv"><div class="k">From (payer)</div><div class="v" id="live-from"></div></div>
+        <div class="kv"><div class="k">To (merchant)</div><div class="v" id="live-to"></div></div>
+      </div>
+      <ul class="checks" id="live-checks"></ul>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn" id="live-explorer" target="_blank" rel="noopener">Open on stellar.expert ↗</a>
+        <button class="secondary" id="live-recheck" type="button">Re-check live on Horizon</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="verify">
+    <h2>Verify any testnet payment</h2>
+    <p class="sub">Paste a request JSON (from <code class="inline">agentpay request</code>) and a transaction hash. Verification runs entirely in your browser against <code class="inline">horizon-testnet.stellar.org</code> — the same rules as the CLI receipt.</p>
+    <label for="v-request">Payment request JSON</label>
+    <textarea id="v-request" spellcheck="false" placeholder='{"destination":"G...","amount":"25.0000000","asset":{"type":"native","code":"XLM","issuer":null},"memo":"AP-...","memo_type":"MEMO_TEXT","expires_at":"..."}'></textarea>
+    <label for="v-hash">Transaction hash</label>
+    <input id="v-hash" spellcheck="false" placeholder="64 hex characters" />
+    <button id="v-run" type="button">Verify on Horizon</button>
+    <div id="v-result" class="hidden">
+      <div style="margin-top:14px"><span id="v-pill" class="pill"></span></div>
+      <ul class="checks" id="v-checks"></ul>
+      <pre id="v-json"></pre>
+    </div>
+    <div id="v-error" class="err hidden"></div>
+  </section>
+
+  <section class="panel" id="decode">
+    <h2>Decode a SEP-7 pay link</h2>
+    <p class="sub">Paste a <code class="inline">web+stellar:pay?...</code> URI to inspect every field offline. No network request is made here.</p>
+    <label for="d-uri">SEP-7 URI</label>
+    <input id="d-uri" spellcheck="false" placeholder="web+stellar:pay?destination=G...&amount=25&memo=..." />
+    <button id="d-run" type="button">Decode</button>
+    <div id="d-out" class="hidden">
+      <div class="row" id="d-fields" style="margin-top:14px"></div>
+    </div>
+    <div id="d-error" class="err hidden"></div>
+  </section>
+
+  <footer>
+    <div><a href="https://github.com/DigitalDystopia-369/agentpay-stellar" target="_blank" rel="noopener">github.com/DigitalDystopia-369/agentpay-stellar</a> · MIT License</div>
+    <div>Built for <strong>Stellar Hacks: Full Orbit</strong> · testnet only, no real funds</div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const HORIZON = "https://horizon-testnet.stellar.org";
+  const EXPLORER = "https://stellar.expert/explorer/testnet";
+  const STROOPS = 10000000n;
+  const $ = (id) => document.getElementById(id);
+
+  function el(tag, attrs, text) {
+    const node = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+  function toStroops(value) {
+    const m = /^(\d{1,12})(?:\.(\d{1,7}))?$/.exec(String(value).trim());
+    if (!m) return null;
+    return BigInt(m[1]) * STROOPS + BigInt((m[2] || "").padEnd(7, "0"));
+  }
+  function fromStroops(s) {
+    const whole = s / STROOPS;
+    const frac = (s % STROOPS).toString().padStart(7, "0");
+    return whole.toString() + "." + frac;
+  }
+  function normalizeAsset(asset) {
+    if (!asset || asset === "XLM" || asset === "native") return { type: "native", code: "XLM", issuer: null };
+    if (typeof asset === "string") {
+      const parts = asset.split(":");
+      if (parts.length !== 2) return null;
+      return { type: "credit", code: parts[0], issuer: parts[1] };
+    }
+    return asset;
+  }
+  function assetLabel(asset) {
+    const a = normalizeAsset(asset);
+    return !a || a.type === "native" ? "XLM" : a.code + ":" + a.issuer;
+  }
+  function assetMatches(expected, op) {
+    const want = normalizeAsset(expected);
+    if (!want) return false;
+    if (want.type === "native") return op.asset_type === "native";
+    return (op.asset_type === "credit_alphanum4" || op.asset_type === "credit_alphanum12") && op.asset_code === want.code && op.asset_issuer === want.issuer;
+  }
+  function memoTypeOf(request) {
+    if (request.memo_type) return String(request.memo_type).toUpperCase();
+    return request.memo === undefined || request.memo === null || request.memo === "" ? "MEMO_NONE" : "MEMO_TEXT";
+  }
+  const MEMO_MAP = { MEMO_TEXT: "text", MEMO_ID: "id", MEMO_HASH: "hash", MEMO_RETURN: "return", MEMO_NONE: "none" };
+
+  /** Mirrors evaluateTransaction() in src/receipt.mjs. */
+  function evaluate(tx, ops, request) {
+    const checks = [];
+    const add = (name, pass, detail, required) => checks.push({ name, pass: !!pass, detail, required: required !== false });
+    add("transaction_successful", tx.successful === true, tx.successful === true ? "Horizon reports successful=true" : "transaction failed", true);
+    const payments = ops.filter((o) => o.type === "payment");
+    let matched = [];
+    let matchedTotal = 0n;
+    if (request) {
+      const expectedType = MEMO_MAP[memoTypeOf(request)] || "none";
+      const memoOk = tx.memo_type === expectedType && String(tx.memo === undefined ? "" : tx.memo) === String(request.memo === undefined ? "" : request.memo);
+      add("memo_matches", memoOk, memoOk ? 'memo ' + expectedType + ' "' + (tx.memo || "") + '" matches the request' : 'expected memo ' + expectedType + ' "' + (request.memo || "") + '", transaction has ' + tx.memo_type + ' "' + (tx.memo || "") + '"', true);
+      matched = payments.filter((p) => p.to === request.destination && assetMatches(request.asset, p));
+      add("payment_to_destination", matched.length > 0, matched.length + " payment operation(s) to " + request.destination + " in " + assetLabel(request.asset || "XLM"), true);
+      const paid = matched.reduce((sum, p) => sum + (toStroops(p.amount) || 0n), 0n);
+      matchedTotal = paid;
+      if (request.amount === null || request.amount === undefined) {
+        add("payment_amount_at_least", paid > 0n, "request has no fixed amount; any positive payment satisfies it", true);
+      } else {
+        const required = toStroops(request.amount);
+        add("payment_amount_at_least", required !== null && paid >= required, fromStroops(paid) + " " + assetLabel(request.asset || "XLM") + " paid vs " + request.amount + " requested", true);
+      }
+      if (request.expires_at) {
+        const closed = Date.parse(tx.created_at || "");
+        const expires = Date.parse(request.expires_at);
+        const ok = Number.isFinite(closed) && Number.isFinite(expires) && closed <= expires;
+        add("within_validity_window", ok, ok ? "closed " + tx.created_at + " before expiry " + request.expires_at : "closed " + (tx.created_at || "unknown") + " after expiry " + request.expires_at, true);
+      } else {
+        add("within_validity_window", true, "request has no expiry", true);
+      }
+      if (request.id) {
+        const key = "apreq." + request.id;
+        const binding = ops.find((o) => o.type === "manage_data" && o.name === key && atob(o.value || "") === request.id);
+        add("request_binding", !!binding, binding ? "account data entry " + key + " binds this payment to request " + request.id : "optional data entry " + key + " not present (external wallet payment?)", false);
+      }
+    }
+    return { valid: checks.filter((c) => c.required).every((c) => c.pass), checks, payments, matchedTotal };
+  }
+
+  function renderChecks(ul, checks) {
+    ul.textContent = "";
+    for (const c of checks) {
+      const li = el("li", { class: c.pass ? "pass" : c.required ? "fail" : "info" });
+      li.appendChild(el("span", { class: "mark" }, c.pass ? "✓" : c.required ? "✗" : "i"));
+      const div = el("div");
+      div.appendChild(el("code", null, c.name + (c.required ? "" : " (optional)")));
+      div.appendChild(el("small", null, c.detail));
+      li.appendChild(div);
+      ul.appendChild(li);
+    }
+  }
+
+  async function horizonGet(path) {
+    const res = await fetch(HORIZON + path, { headers: { Accept: "application/json" } });
+    const text = await res.text();
+    let body = null;
+    try { body = text ? JSON.parse(text) : null; } catch (e) { body = text; }
+    if (!res.ok) throw new Error("Horizon " + res.status + ": " + (typeof body === "string" ? body : JSON.stringify(body)).slice(0, 300));
+    return body;
+  }
+  async function liveCheck(hash) {
+    const tx = await horizonGet("/transactions/" + encodeURIComponent(hash));
+    const opsBody = await horizonGet("/transactions/" + encodeURIComponent(hash) + "/operations?limit=200&order=asc");
+    return { tx, ops: opsBody._embedded.records };
+  }
+
+  // ---- Live demo card ------------------------------------------------------
+  let demoRequest = null;
+  async function loadDemo() {
+    const status = $("live-status");
+    try {
+      const [reqRes, rcptRes] = await Promise.all([fetch("./demo-request.json", { cache: "no-store" }), fetch("./demo-receipt.json", { cache: "no-store" })]);
+      if (!reqRes.ok || !rcptRes.ok) throw new Error("demo files not found — run `npm run demo` first");
+      demoRequest = await reqRes.json();
+      const receipt = await rcptRes.json();
+      $("v-request").value = JSON.stringify(demoRequest, null, 2);
+      $("v-hash").value = receipt.tx_hash;
+      $("live-body").classList.remove("hidden");
+      $("live-amount").textContent = "25.0000000 XLM".replace("25.0000000", demoRequest.amount);
+      $("live-memo").textContent = (demoRequest.id || "—") + " · " + (demoRequest.memo || "");
+      const link = $("live-hash-link");
+      link.textContent = receipt.tx_hash.slice(0, 10) + "…" + receipt.tx_hash.slice(-8);
+      link.href = EXPLORER + "/tx/" + receipt.tx_hash;
+      $("live-from").textContent = receipt.source_account || "—";
+      $("live-to").textContent = (receipt.payments[0] && receipt.payments[0].to) || demoRequest.destination;
+      $("live-explorer").href = EXPLORER + "/tx/" + receipt.tx_hash;
+      const detail = await liveCheck(receipt.tx_hash);
+      const ev = evaluate(detail.tx, detail.ops, demoRequest);
+      $("live-ledger").textContent = "#" + detail.tx.ledger + " · " + detail.tx.created_at;
+      renderChecks($("live-checks"), ev.checks);
+      status.textContent = ev.valid ? "● Verified live on Horizon" : "✗ Verification failed";
+      status.className = "pill " + (ev.valid ? "ok" : "bad");
+    } catch (error) {
+      status.textContent = "demo unavailable";
+      status.className = "pill warn";
+      $("live-error").classList.remove("hidden");
+      $("live-error").textContent = "Could not load the demo receipt: " + error.message + "\nServe this folder over HTTP (npm start) so demo-request.json and demo-receipt.json are reachable.";
+    }
+  }
+  $("live-recheck").addEventListener("click", async () => {
+    const status = $("live-status");
+    status.textContent = "re-checking…";
+    status.className = "pill warn";
+    await loadDemo();
+  });
+
+  // ---- Verify form ---------------------------------------------------------
+  $("v-run").addEventListener("click", async () => {
+    const errorBox = $("v-error");
+    const result = $("v-result");
+    errorBox.classList.add("hidden");
+    result.classList.add("hidden");
+    const btn = $("v-run");
+    try {
+      const hash = $("v-hash").value.trim().toLowerCase();
+      if (!/^[0-9a-f]{64}$/.test(hash)) throw new Error("Transaction hash must be 64 hex characters.");
+      let request = null;
+      const raw = $("v-request").value.trim();
+      if (raw) {
+        try { request = JSON.parse(raw); } catch (e) { throw new Error("Payment request is not valid JSON: " + e.message); }
+        if (!request.destination) throw new Error("Payment request has no destination.");
+      }
+      btn.disabled = true;
+      btn.textContent = "Checking Horizon…";
+      const detail = await liveCheck(hash);
+      const ev = evaluate(detail.tx, detail.ops, request);
+      const pill = $("v-pill");
+      pill.textContent = ev.valid ? "✓ Receipt valid" : "✗ Receipt not valid";
+      pill.className = "pill " + (ev.valid ? "ok" : "bad");
+      renderChecks($("v-checks"), ev.checks);
+      $("v-json").textContent = JSON.stringify({
+        receipt_version: 1,
+        valid: ev.valid,
+        network: "testnet",
+        tx_hash: detail.tx.hash,
+        ledger: detail.tx.ledger,
+        closed_at: detail.tx.created_at,
+        source_account: detail.tx.source_account,
+        fee_charged: detail.tx.fee_charged,
+        memo_type: detail.tx.memo_type,
+        memo: detail.tx.memo || null,
+        operation_count: detail.tx.operation_count,
+        request_id: request ? request.id || null : null,
+        matched_total: fromStroops(ev.matchedTotal),
+        payments: ev.payments,
+        checks: ev.checks,
+        explorer_url: EXPLORER + "/tx/" + detail.tx.hash,
+        verified_at: new Date().toISOString(),
+        verifier: "stellar-agent-pay-web@1.0.0"
+      }, null, 2);
+      result.classList.remove("hidden");
+    } catch (error) {
+      errorBox.textContent = error.message;
+      errorBox.classList.remove("hidden");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Verify on Horizon";
+    }
+  });
+
+  // ---- SEP-7 decoder -------------------------------------------------------
+  $("d-run").addEventListener("click", () => {
+    const errorBox = $("d-error");
+    const out = $("d-out");
+    errorBox.classList.add("hidden");
+    out.classList.add("hidden");
+    const uri = $("d-uri").value.trim();
+    try {
+      if (!uri.startsWith("web+stellar:pay?")) throw new Error('URI must start with "web+stellar:pay?"');
+      const p = new URLSearchParams(uri.slice("web+stellar:pay?".length));
+      if (!p.get("destination")) throw new Error("URI is missing destination");
+      const code = p.get("asset_code");
+      const issuer = p.get("asset_issuer");
+      const asset = code || issuer ? code + ":" + issuer : "XLM";
+      const rows = [
+        ["Destination", p.get("destination")],
+        ["Amount", p.get("amount") || "(any)"],
+        ["Asset", asset],
+        ["Memo", (p.get("memo") || "(none)") + (p.get("memo_type") ? " · " + p.get("memo_type") : "")],
+        ["Message", p.get("msg") || "—"],
+        ["Network passphrase", p.get("network_passphrase") || "(wallet default)"],
+        ["Origin domain", p.get("origin_domain") || "—"],
+        ["Expiration", p.get("expiration") || "(none)"],
+        ["Callback", p.get("callback") || "—"]
+      ];
+      const fields = $("d-fields");
+      fields.textContent = "";
+      for (const [k, v] of rows) {
+        const kv = el("div", { class: "kv" });
+        kv.appendChild(el("div", { class: "k" }, k));
+        kv.appendChild(el("div", { class: "v" }, v));
+        fields.appendChild(kv);
+      }
+      out.classList.remove("hidden");
+    } catch (error) {
+      errorBox.textContent = error.message;
+      errorBox.classList.remove("hidden");
+    }
+  });
+
+  loadDemo();
+})();
+</script>
+</body>
+</html>
